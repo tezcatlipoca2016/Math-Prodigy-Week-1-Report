@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Universal One Academy – Prodigy Math March Reports</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #f4f1ed;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    color: #0d1b2a;
+  }
+
+  /* HERO HEADER */
+  .hero {
+    background: #0d1b2a;
+    color: #fff;
+    text-align: center;
+    padding: 40px 20px 32px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(26,122,110,0.3) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero .school {
+    font-size: 10px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: #1a7a6e;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .hero h1 {
+    font-family: Georgia, serif;
+    font-size: clamp(26px, 5vw, 46px);
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 8px;
+  }
+
+  .hero h1 span { color: #1a7a6e; }
+
+  .hero .sub {
+    font-size: 13px;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 28px;
+  }
+
+  /* SEARCH BAR */
+  .search-wrap {
+    max-width: 480px;
+    margin: 0 auto 0;
+    position: relative;
+  }
+
+  .search-wrap input {
+    width: 100%;
+    padding: 14px 20px 14px 48px;
+    border-radius: 50px;
+    border: none;
+    font-size: 15px;
+    outline: none;
+    background: #fff;
+    color: #0d1b2a;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+
+  .search-wrap .icon {
+    position: absolute;
+    left: 17px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 18px;
+    pointer-events: none;
+  }
+
+  /* TEAM FILTERS */
+  .filters {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 20px 16px 0;
+    background: #0d1b2a;
+    padding-bottom: 24px;
+  }
+
+  .filter-btn {
+    padding: 7px 18px;
+    border-radius: 50px;
+    border: 1.5px solid rgba(255,255,255,0.2);
+    background: transparent;
+    color: rgba(255,255,255,0.7);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: all 0.2s;
+  }
+
+  .filter-btn:hover, .filter-btn.active {
+    background: #fff;
+    color: #0d1b2a;
+    border-color: #fff;
+  }
+
+  /* NO RESULTS */
+  .no-results {
+    display: none;
+    text-align: center;
+    padding: 60px 20px;
+    color: #9ca3af;
+    font-size: 15px;
+  }
+
+  /* TEAM SECTION */
+  .team-section {
+    padding: 32px 16px 8px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .team-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 3px solid;
+  }
+
+  .team-title {
+    font-family: Georgia, serif;
+    font-size: 22px;
+    font-weight: 900;
+  }
+
+  .team-count {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: rgba(0,0,0,0.07);
+    color: #6b7280;
+  }
+
+  /* CARD GRID */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 14px;
+  }
+
+  /* CARD */
+  .card {
+    background: #fff;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid #e2ddd6;
+    box-shadow: 0 2px 8px rgba(13,27,42,0.06);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(13,27,42,0.12);
+  }
+
+  .card.hidden { display: none; }
+
+  .card-header {
+    padding: 13px 15px 11px;
+    position: relative;
+  }
+
+  .lbl {
+    font-size: 8px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+    margin-bottom: 2px;
+  }
+
+  .cname {
+    font-family: Georgia, serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: #fff;
+    padding-right: 65px;
+    line-height: 1.2;
+  }
+
+  .cbadge {
+    position: absolute;
+    top: 13px; right: 13px;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 3px 8px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    background: rgba(255,255,255,0.18);
+    color: #fff;
+  }
+
+  .card-body { padding: 9px 13px 13px; }
+
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 0;
+    border-bottom: 1px solid #f0ece6;
+  }
+
+  .row:last-child { border-bottom: none; }
+  .row-info { flex: 1; min-width: 0; }
+
+  .topic { font-size: 11px; line-height: 1.4; color: #374151; }
+  .grade { font-size: 8.5px; color: #9ca3af; font-weight: 600; margin-top: 1px; }
+
+  .bar-wrap { height: 3px; background: #f0ece6; border-radius: 2px; margin-top: 3px; }
+
+  .pill {
+    min-width: 42px;
+    text-align: center;
+    padding: 3px 7px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .red    { background: #fde8e8; color: #c0392b; }
+  .orange { background: #fef3e2; color: #b45309; }
+  .green  { background: #e0f4f1; color: #1a7a6e; }
+
+  /* Star */
+  .star-body, .nowork-body {
+    padding: 20px 14px;
+    text-align: center;
+  }
+
+  .star-icon, .nowork-icon { font-size: 34px; margin-bottom: 8px; }
+
+  .star-body p, .nowork-body p {
+    font-size: 12px;
+    color: #374151;
+    line-height: 1.6;
+    font-style: italic;
+  }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    padding: 16px;
+    background: #fff;
+    border-bottom: 1px solid #e2ddd6;
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #555;
+  }
+
+  .ldot {
+    width: 10px; height: 10px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+
+  .footer {
+    text-align: center;
+    padding: 30px 16px;
+    font-size: 11px;
+    color: #9ca3af;
+    letter-spacing: 1px;
+  }
+
+  /* Team colors */
+  .team-olmecs .team-header { border-color: #0e7490; }
+  .team-olmecs .team-title  { color: #0e7490; }
+  .team-olmecs .card-header { background: #0c4a6e; }
+  .team-olmecs .cbadge      { background: rgba(14,116,144,0.5); }
+
+  .team-aztecs .team-header { border-color: #b45309; }
+  .team-aztecs .team-title  { color: #b45309; }
+  .team-aztecs .card-header { background: #431407; }
+  .team-aztecs .cbadge      { background: rgba(180,83,9,0.5); }
+
+  .team-comanches .team-header { border-color: #065f46; }
+  .team-comanches .team-title  { color: #065f46; }
+  .team-comanches .card-header { background: #022c22; }
+  .team-comanches .cbadge      { background: rgba(6,95,70,0.5); }
+
+  .team-toltecs .team-header { border-color: #1a7a6e; }
+  .team-toltecs .team-title  { color: #1a7a6e; }
+  .team-toltecs .card-header { background: #0d1b2a; }
+  .team-toltecs .cbadge      { background: rgba(26,122,110,0.5); }
+
+  .team-mayas .team-header { border-color: #7c3aed; }
+  .team-mayas .team-title  { color: #7c3aed; }
+  .team-mayas .card-header { background: #1e1b4b; }
+  .team-mayas .cbadge      { background: rgba(124,58,237,0.5); }
+
+  .star-header  { background: linear-gradient(135deg, #1a5c38, #2e8b57) !important; }
+  .nowork-header { background: #374151 !important; }
+
+  @media (max-width: 480px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="school">Universal One Academy</div>
+  <h1>Prodigy Math <span>March</span><br>Progress Reports</h1>
+  <div class="sub">Search your child's name or browse by team</div>
+  <div class="search-wrap">
+    <span class="icon">🔍</span>
+    <input type="text" id="searchInput" placeholder="Type student name…" oninput="filterAll()">
+  </div>
+</div>
+
+<div class="filters">
+  <button class="filter-btn active" onclick="filterTeam('all', this)">All Teams</button>
+  <button class="filter-btn" onclick="filterTeam('olmecs', this)">Olmecs</button>
+  <button class="filter-btn" onclick="filterTeam('aztecs', this)">Aztecs</button>
+  <button class="filter-btn" onclick="filterTeam('comanches', this)">Comanches</button>
+  <button class="filter-btn" onclick="filterTeam('toltecs', this)">Toltecs</button>
+  <button class="filter-btn" onclick="filterTeam('mayas', this)">Mayas</button>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><span class="ldot" style="background:#fde8e8;border:1.5px solid #c0392b"></span>0–49% Needs Work</div>
+  <div class="legend-item"><span class="ldot" style="background:#fef3e2;border:1.5px solid #e67e22"></span>50–74% Developing</div>
+  <div class="legend-item"><span class="ldot" style="background:#e0f4f1;border:1.5px solid #1a7a6e"></span>75–100% Strong</div>
+</div>
+
+<div class="no-results" id="noResults">No students found. Try a different name.</div>
+
+<!-- ===== COMANCHES ===== -->
+<div class="team-section team-olmecs" id="section-olmecs">
+  <div class="team-header">
+    <div class="team-title">🏹 Comanches</div>
+    <span class="team-count" id="count-olmecs"></span>
+  </div>
+  <div class="grid" id="grid-olmecs">
+
+    <div class="card" data-name="aurora lagunas" data-team="olmecs">
+      <div class="card-header"><div class="lbl">Student</div><div class="cname">Aurora Lagunas</div><div class="cbadge">Olmecs</div></div>
+      <div class="card-body">
+        <div class="row"><div class="row-info"><div class="topic">Equality expression for subtraction to 18</div><div class="grade">2G</div><div class="bar-wrap"><div style="width:0%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">0%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">True/false subtraction equality expressions</div><div class="grade">2G</div><div class="bar-wrap"><div style="width:0%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">0%</div></div>
+      </div>
+    </div>
+
+    <div class="card" data-name="david cortes" data-team="olmecs">
+      <div class="card-header"><div class="lbl">Student</div><div class="cname">David Cortes</div><div class="cbadge">Olmecs</div></div>
+      <div class="card-body">
+        <div class="row"><div class="row-info"><div class="topic">Subtract 2-digit numbers, regrouping</div><div class="grade">2G</div><div class="bar-wrap"><div style="width:50%;height:3px;background:#e67e22;border-radius:2px"></div></div></div><div class="pill orange">50%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Multiplication, addition and subtraction word problems</div><div class="grade">3G</div><div class="bar-wrap"><div style="width:72%;height:3px;background:#e67e22;border-radius:2px"></div></div></div><div class="pill orange">72%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Add 3-digit numbers, regrouping</div><div class="grade">4G</div><div class="bar-wrap"><div style="width:0%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">0%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Describe multiplication as comparison</div><div class="grade">4G</div><div class="bar-wrap"><div style="width:57%;height:3px;background:#e67e22;border-radius:2px"></div></div></div><div class="pill orange">57%</div></div>
+      </div>
+    </div>
+
+    <div class="card" data-name="lucca cruz" data-team="olmecs">
+      <div class="card-header"><div class="lbl">Student</div><div class="cname">Lucca Cruz</div><div class="cbadge">Olmecs</div></div>
+      <div class="card-body">
+        <div class="row"><div class="row-info"><div class="topic">Choose addition or multiplication to solve word problem</div><div class="grade">4G</div><div class="bar-wrap"><div style="width:33%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">33%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Identify parallel, perpendicular and angle types of 2D shapes</div><div class="grade">4G</div><div class="bar-wrap"><div style="width:71%;height:3px;background:#e67e22;border-radius:2px"></div></div></div><div class="pill orange">71%</div></div>
+      </div>
+    </div>
+
+    <div class="card" data-name="alexandra rios" data-team="olmecs">
+      <div class="card-header"><div class="lbl">Student</div><div class="cname">Alexandra Rios</div><div class="cbadge">Olmecs</div></div>
+      <div class="card-body">
+        <div class="row"><div class="row-info"><div class="topic">Select addition rule from in/out table numbers 0–20</div><div class="grade">1G</div><div class="bar-wrap"><div style="width:25%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">25%</div></div>
+      </div>
+    </div>
+
+    <div class="card" data-name="eduardo poot" data-team="olmecs">
+      <div class="card-header"><div class="lbl">Student</div><div class="cname">Eduardo Poot</div><div class="cbadge">Olmecs</div></div>
+      <div class="card-body">
+        <div class="row"><div class="row-info"><div class="topic">Reading data from a vertical bar graph</div><div class="grade">3G</div><div class="bar-wrap"><div style="width:0%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">0%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Understanding parts of a vertical and horizontal bar graph</div><div class="grade">3G</div><div class="bar-wrap"><div style="width:61%;height:3px;background:#e67e22;border-radius:2px"></div></div></div><div class="pill orange">61%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Round 2-digit numbers to the nearest ten</div><div class="grade">3G</div><div class="bar-wrap"><div style="width:0%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">0%</div></div>
+      </div>
+    </div>
+
+    <div class="card" data-name="lukas" data-team="olmecs">
+      <div class="card-header"><div class="lbl">Student</div><div class="cname">Lukas</div><div class="cbadge">Olmecs</div></div>
+      <div class="card-body">
+        <div class="row"><div class="row-info"><div class="topic">How many from a table to 20</div><div class="grade">1G</div><div class="bar-wrap"><div style="width:66%;height:3px;background:#e67e22;border-radius:2px"></div></div></div><div class="pill orange">66%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Ordering/comparing numbers word problems</div><div class="grade">1G</div><div class="bar-wrap"><div style="width:0%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">0%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Select addition rule from in/out table numbers 0–20</div><div class="grade">1G</div><div class="bar-wrap"><div style="width:61%;height:3px;background:#e67e22;border-radius:2px"></div></div></div><div class="pill orange">61%</div></div>
+      </div>
+    </div>
+
+    <div class="card" data-name="carmen garcia" data-team="olmecs">
+      <div class="card-header"><div class="lbl">Student</div><div class="cname">Carmen Garcia</div><div class="cbadge">Olmecs</div></div>
+      <div class="card-body">
+        <div class="row"><div class="row-info"><div class="topic">Compare sides, vertices, interior angles of 2D shapes</div><div class="grade">2G</div><div class="bar-wrap"><div style="width:78%;height:3px;background:#1a7a6e;border-radius:2px"></div></div></div><div class="pill green">78%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Write a decimal from a number line</div><div class="grade">5G</div><div class="bar-wrap"><div style="width:0%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">0%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Writing decimals in words</div><div class="grade">5G</div><div class="bar-wrap"><div style="width:66%;height:3px;background:#e67e22;border-radius:2px"></div></div></div><div class="pill orange">66%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Compare addition and subtraction sentences</div><div class="grade">5G</div><div class="bar-wrap"><div style="width:0%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">0%</div></div>
+      </div>
+    </div>
+
+    <div class="card" data-name="jadiel" data-team="olmecs">
+      <div class="card-header"><div class="lbl">Student</div><div class="cname">Jadiel</div><div class="cbadge">Olmecs</div></div>
+      <div class="card-body">
+        <div class="row"><div class="row-info"><div class="topic">Multiplication, addition and subtraction word problems</div><div class="grade">3G</div><div class="bar-wrap"><div style="width:33%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">33%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Choose addition or multiplication to solve word problem</div><div class="grade">4G</div><div class="bar-wrap"><div style="width:58%;height:3px;background:#e67e22;border-radius:2px"></div></div></div><div class="pill orange">58%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Area of rectangles – imperial text box</div><div class="grade">4G</div><div class="bar-wrap"><div style="width:60%;height:3px;background:#e67e22;border-radius:2px"></div></div></div><div class="pill orange">60%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Writing decimals in numeric forms</div><div class="grade">5G</div><div class="bar-wrap"><div style="width:0%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">0%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Compare sides, vertices, interior angles of 2D shapes</div><div class="grade">2G</div><div class="bar-wrap"><div style="width:72%;height:3px;background:#e67e22;border-radius:2px"></div></div></div><div class="pill orange">72%</div></div>
+      </div>
+    </div>
+
+    <div class="card" data-name="thiago castillo" data-team="olmecs">
+      <div class="card-header star-header"><div class="lbl">Student</div><div class="cname">Thiago Castillo</div><div class="cbadge">Olmecs</div></div>
+      <div class="star-body"><div class="star-icon">⭐</div><p>No topic needs reinforcement. Thiago scored 90–100 in all topics over the past 7 days!</p></div>
+    </div>
+
+    <div class="card" data-name="marco" data-team="olmecs">
+      <div class="card-header"><div class="lbl">Student</div><div class="cname">Marco</div><div class="cbadge">Olmecs</div></div>
+      <div class="card-body">
+        <div class="row"><div class="row-info"><div class="topic">Multiplication, addition and subtraction word problems</div><div class="grade">4G</div><div class="bar-wrap"><div style="width:0%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">0%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Find 2 numbers based on sum up to 20 and difference</div><div class="grade">3G</div><div class="bar-wrap"><div style="width:0%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">0%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Find 2 numbers – difference, multiple choice</div><div class="grade">3G</div><div class="bar-wrap"><div style="width:56%;height:3px;background:#e67e22;border-radius:2px"></div></div></div><div class="pill orange">56%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Perimeter of rectangles – metric</div><div class="grade">3G</div><div class="bar-wrap"><div style="width:70%;height:3px;background:#e67e22;border-radius:2px"></div></div></div><div class="pill orange">70%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Area of rectangles – imperial text box</div><div class="grade">4G</div><div class="bar-wrap"><div style="width:70%;height:3px;background:#e67e22;border-radius:2px"></div></div></div><div class="pill orange">70%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Select pairs of numbers with a given difference (up to 20)</div><div class="grade">2G</div><div class="bar-wrap"><div style="width:76%;height:3px;background:#1a7a6e;border-radius:2px"></div></div></div><div class="pill green">76%</div></div>
+      </div>
+    </div>
+
+    <div class="card" data-name="matias buenfil" data-team="olmecs">
+      <div class="card-header"><div class="lbl">Student</div><div class="cname">Matias Buenfil</div><div class="cbadge">Olmecs</div></div>
+      <div class="card-body">
+        <div class="row"><div class="row-info"><div class="topic">Perimeter of rectangles – imperial text box</div><div class="grade">3G</div><div class="bar-wrap"><div style="width:66%;height:3px;background:#e67e22;border-radius:2px"></div></div></div><div class="pill orange">66%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Perimeter of rectangles – imperial multiple choice</div><div class="grade">3G</div><div class="bar-wrap"><div style="width:70%;height:3px;background:#e67e22;border-radius:2px"></div></div></div><div class="pill orange">70%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Matching word problems to multiplication sentences MC</div><div class="grade">3G</div><div class="bar-wrap"><div style="width:79%;height:3px;background:#1a7a6e;border-radius:2px"></div></div></div><div class="pill green">79%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Multiplication word problems</div><div class="grade">3G</div><div class="bar-wrap"><div style="width:0%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">0%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Rounding to nearest ten</div><div class="grade">4G</div><div class="bar-wrap"><div style="width:0%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">0%</div></div>
+      </div>
+    </div>
+
+    <div class="card" data-name="thiago cruz" data-team="olmecs">
+      <div class="card-header"><div class="lbl">Student</div><div class="cname">Thiago Cruz</div><div class="cbadge">Olmecs</div></div>
+      <div class="card-body">
+        <div class="row"><div class="row-info"><div class="topic">Understanding parts of a vertical and horizontal bar graph</div><div class="grade">3G</div><div class="bar-wrap"><div style="width:0%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">0%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Perimeter of rectangles – metric, multiple choice</div><div class="grade">3G</div><div class="bar-wrap"><div style="width:75%;height:3px;background:#1a7a6e;border-radius:2px"></div></div></div><div class="pill green">75%</div></div>
+      </div>
+    </div>
+
+    <div class="card" data-name="victoria trejo" data-team="olmecs">
+      <div class="card-header"><div class="lbl">Student</div><div class="cname">Victoria Trejo</div><div class="cbadge">Olmecs</div></div>
+      <div class="card-body">
+        <div class="row"><div class="row-info"><div class="topic">Read primary data</div><div class="grade">1G</div><div class="bar-wrap"><div style="width:50%;height:3px;background:#e67e22;border-radius:2px"></div></div></div><div class="pill orange">50%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Count the counters – fill in tens and ones</div><div class="grade">1G</div><div class="bar-wrap"><div style="width:0%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">0%</div></div>
+      </div>
+    </div>
+
+    <div class="card" data-name="violeta bañuelos violeta banuelos" data-team="olmecs">
+      <div class="card-header"><div class="lbl">Student</div><div class="cname">Violeta Bañuelos</div><div class="cbadge">Olmecs</div></div>
+      <div class="card-body">
+        <div class="row"><div class="row-info"><div class="topic">Adding decimals to tenths</div><div class="grade">6G</div><div class="bar-wrap"><div style="width:64%;height:3px;background:#e67e22;border-radius:2px"></div></div></div><div class="pill orange">64%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Count the counters – fill in tens and ones</div><div class="grade">1G</div><div class="bar-wrap"><div style="width:0%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">0%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Write a decimal from a number line</div><div class="grade">5G</div><div class="bar-wrap"><div style="width:78%;height:3px;background:#1a7a6e;border-radius:2px"></div></div></div><div class="pill green">78%</div></div>
+      </div>
+    </div>
+
+    <div class="card" data-name="ariel rios" data-team="olmecs">
+      <div class="card-header"><div class="lbl">Student</div><div class="cname">Ariel Rios</div><div class="cbadge">Olmecs</div></div>
+      <div class="card-body">
+        <div class="row"><div class="row-info"><div class="topic">Select addition rule from in/out table, numbers 0–20</div><div class="grade">1G</div><div class="bar-wrap"><div style="width:50%;height:3px;background:#e67e22;border-radius:2px"></div></div></div><div class="pill orange">50%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Addition to 20 on a number line</div><div class="grade">1G</div><div class="bar-wrap"><div style="width:68%;height:3px;background:#e67e22;border-radius:2px"></div></div></div><div class="pill orange">68%</div></div>
+      </div>
+    </div>
+
+
+    <div class="card" data-name="pedro cano" data-team="olmecs">
+      <div class="card-header"><div class="lbl">Student</div><div class="cname">Pedro Cano</div><div class="cbadge">Olmecs</div></div>
+      <div class="card-body">
+        <div class="row"><div class="row-info"><div class="topic">Place value to 100</div><div class="grade">1G</div><div class="bar-wrap"><div style="width:20%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">20%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Select the correct statement about the place and value of a digit to tens</div><div class="grade">1G</div><div class="bar-wrap"><div style="width:33%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">33%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Select place and value of a digit to tens</div><div class="grade">1G</div><div class="bar-wrap"><div style="width:79%;height:3px;background:#1a7a6e;border-radius:2px"></div></div></div><div class="pill green">79%</div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== AZTECS ===== -->
+<div class="team-section team-aztecs" id="section-aztecs">
+  <div class="team-header">
+    <div class="team-title">🦅 Aztecs</div>
+    <span class="team-count" id="count-aztecs"></span>
+  </div>
+  <div class="grid" id="grid-aztecs">
+
+    <div class="card" data-name="tonatiuh" data-team="aztecs">
+      <div class="card-header"><div class="lbl">Student</div><div class="cname">Tonatiuh</div><div class="cbadge">Aztecs</div></div>
+      <div class="card-body">
+        <div class="row"><div class="row-info"><div class="topic">Missing measurement using perimeters of rectangles – imperial</div><div class="grade">4G</div><div class="bar-wrap"><div style="width:33%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">33%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Missing measurement using perimeters of rectangles – metric</div><div class="grade">4G</div><div class="bar-wrap"><div style="width:60%;height:3px;background:#e67e22;border-radius:2px"></div></div></div><div class="pill orange">60%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Identify digit in a number</div><div class="grade">4G</div><div class="bar-wrap"><div style="width:0%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">0%</div></div>
+      </div>
+    </div>
+
+    <div class="card" data-name="emiliano salazar" data-team="aztecs">
+      <div class="card-header"><div class="lbl">Student</div><div class="cname">Emiliano Salazar</div><div class="cbadge">Aztecs</div></div>
+      <div class="card-body">
+        <div class="row"><div class="row-info"><div class="topic">Measurement: estimate mass and add</div><div class="grade">4G</div><div class="bar-wrap"><div style="width:33%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">33%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Time: Elapsed time</div><div class="grade">4G</div><div class="bar-wrap"><div style="width:0%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">0%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Time: closest to a minute</div><div class="grade">4G</div><div class="bar-wrap"><div style="width:68%;height:3px;background:#e67e22;border-radius:2px"></div></div></div><div class="pill orange">68%</div></div>
+      </div>
+    </div>
+
+    <div class="card" data-name="laura lagunas" data-team="aztecs">
+      <div class="card-header"><div class="lbl">Student</div><div class="cname">Laura Lagunas</div><div class="cbadge">Aztecs</div></div>
+      <div class="card-body">
+        <div class="row"><div class="row-info"><div class="topic">3D shapes: matching net to surface area</div><div class="grade">6G</div><div class="bar-wrap"><div style="width:57%;height:3px;background:#e67e22;border-radius:2px"></div></div></div><div class="pill orange">57%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Data relationship: Mean absolute deviation</div><div class="grade">6G</div><div class="bar-wrap"><div style="width:0%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">0%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Division: Complete steps for dividing 3-digit by 2-digit number</div><div class="grade">6G</div><div class="bar-wrap"><div style="width:0%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">0%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Division: Divide 3-digit by 2-digit number with remainders</div><div class="grade">6G</div><div class="bar-wrap"><div style="width:0%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">0%</div></div>
+      </div>
+    </div>
+
+    <div class="card" data-name="fabrizzio" data-team="aztecs">
+      <div class="card-header"><div class="lbl">Student</div><div class="cname">Fabrizzio</div><div class="cbadge">Aztecs</div></div>
+      <div class="card-body">
+        <div class="row"><div class="row-info"><div class="topic">Mixed operations: add or multiply to solve word problem</div><div class="grade">4G</div><div class="bar-wrap"><div style="width:50%;height:3px;background:#e67e22;border-radius:2px"></div></div></div><div class="pill orange">50%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Patterning word problem – reach a point</div><div class="grade">4G</div><div class="bar-wrap"><div style="width:0%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">0%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Pattern rules</div><div class="grade">4G</div><div class="bar-wrap"><div style="width:60%;height:3px;background:#e67e22;border-radius:2px"></div></div></div><div class="pill orange">60%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Subtract 4-digit numbers using standard algorithm w/regrouping</div><div class="grade">4G</div><div class="bar-wrap"><div style="width:66%;height:3px;background:#e67e22;border-radius:2px"></div></div></div><div class="pill orange">66%</div></div>
+      </div>
+    </div>
+
+    <div class="card" data-name="kyan bell" data-team="aztecs">
+      <div class="card-header"><div class="lbl">Student</div><div class="cname">Kyan Bell</div><div class="cbadge">Aztecs</div></div>
+      <div class="card-body">
+        <div class="row"><div class="row-info"><div class="topic">Mixed operations: choose equation that represents word problem</div><div class="grade">4G</div><div class="bar-wrap"><div style="width:33%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">33%</div></div>
+      </div>
+    </div>
+
+    <div class="card" data-name="emiliano perez emiliano pérez" data-team="aztecs">
+      <div class="card-header"><div class="lbl">Student</div><div class="cname">Emiliano Pérez</div><div class="cbadge">Aztecs</div></div>
+      <div class="card-body">
+        <div class="row"><div class="row-info"><div class="topic">Division: Complete steps for dividing 3-digit by 2-digit numbers</div><div class="grade">6G</div><div class="bar-wrap"><div style="width:0%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">0%</div></div>
+      </div>
+    </div>
+
+    <div class="card" data-name="rodrigo sanchez" data-team="aztecs">
+      <div class="card-header"><div class="lbl">Student</div><div class="cname">Rodrigo Sanchez</div><div class="cbadge">Aztecs</div></div>
+      <div class="card-body">
+        <div class="row"><div class="row-info"><div class="topic">3D shapes: volume of triangular prism (metric) – multiple choice</div><div class="grade">7G</div><div class="bar-wrap"><div style="width:55%;height:3px;background:#e67e22;border-radius:2px"></div></div></div><div class="pill orange">55%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">3D shapes: Volume of cylinders</div><div class="grade">8G</div><div class="bar-wrap"><div style="width:62%;height:3px;background:#e67e22;border-radius:2px"></div></div></div><div class="pill orange">62%</div></div>
+      </div>
+    </div>
+
+    <div class="card" data-name="ian mateo saviñon ian mateo savignon" data-team="aztecs">
+      <div class="card-header"><div class="lbl">Student</div><div class="cname">Ian Mateo Saviñon</div><div class="cbadge">Aztecs</div></div>
+      <div class="card-body">
+        <div class="row"><div class="row-info"><div class="topic">Subtracting decimals to hundreds, regrouping</div><div class="grade">4G</div><div class="bar-wrap"><div style="width:64%;height:3px;background:#e67e22;border-radius:2px"></div></div></div><div class="pill orange">64%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Fractions subtracting to a total</div><div class="grade">4G</div><div class="bar-wrap"><div style="width:75%;height:3px;background:#1a7a6e;border-radius:2px"></div></div></div><div class="pill green">75%</div></div>
+      </div>
+    </div>
+
+    <div class="card" data-name="korban" data-team="aztecs">
+      <div class="card-header"><div class="lbl">Student</div><div class="cname">Korban</div><div class="cbadge">Aztecs</div></div>
+      <div class="card-body">
+        <div class="row"><div class="row-info"><div class="topic">Reading numbers: Prime and composite numbers</div><div class="grade">4G</div><div class="bar-wrap"><div style="width:0%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">0%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Divide 2-digit by 1 digit w/missing steps with remainders</div><div class="grade">4G</div><div class="bar-wrap"><div style="width:0%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">0%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Divide 3-digit by 1 digit w/missing steps with remainders</div><div class="grade">4G</div><div class="bar-wrap"><div style="width:0%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">0%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Perimeter word problems</div><div class="grade">4G</div><div class="bar-wrap"><div style="width:66%;height:3px;background:#e67e22;border-radius:2px"></div></div></div><div class="pill orange">66%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Missing measurement using perimeters of rectangles – imperial</div><div class="grade">4G</div><div class="bar-wrap"><div style="width:75%;height:3px;background:#1a7a6e;border-radius:2px"></div></div></div><div class="pill green">75%</div></div>
+      </div>
+    </div>
+
+    <div class="card" data-name="adam kramar" data-team="aztecs">
+      <div class="card-header star-header"><div class="lbl">Student</div><div class="cname">Adam Kramar</div><div class="cbadge">Aztecs</div></div>
+      <div class="star-body"><div class="star-icon">⭐</div><p>No topic needs reinforcement. Adam scored 90–100 in all topics over the past 7 days!</p></div>
+    </div>
+
+    <div class="card" data-name="rafael rojas" data-team="aztecs">
+      <div class="card-header nowork-header"><div class="lbl">Student</div><div class="cname">Rafael Rojas</div><div class="cbadge">Aztecs</div></div>
+      <div class="nowork-body"><div class="nowork-icon">📋</div><p>No work done this period. No activity recorded in Prodigy for March.</p></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== OLMECS ===== -->
+<div class="team-section team-comanches" id="section-comanches">
+  <div class="team-header">
+    <div class="team-title">🌿 Olmecs</div>
+    <span class="team-count" id="count-comanches"></span>
+  </div>
+  <div class="grid" id="grid-comanches">
+
+    <div class="card" data-name="iker infante" data-team="comanches">
+      <div class="card-header nowork-header"><div class="lbl">Student</div><div class="cname">Iker Infante</div><div class="cbadge">Comanches</div></div>
+      <div class="nowork-body"><div class="nowork-icon">📋</div><p>No work done this period. No activity recorded in Prodigy for March.</p></div>
+    </div>
+
+    <div class="card" data-name="itza sanchez itza sánchez" data-team="comanches">
+      <div class="card-header star-header"><div class="lbl">Student</div><div class="cname">Itza Sánchez</div><div class="cbadge">Comanches</div></div>
+      <div class="star-body"><div class="star-icon">⭐</div><p>No topic needs reinforcement. Itza scored 90–100 in all topics worked over the past 7 days!</p></div>
+    </div>
+
+    <div class="card" data-name="ezequiel" data-team="comanches">
+      <div class="card-header"><div class="lbl">Student</div><div class="cname">Ezequiel</div><div class="cbadge">Comanches</div></div>
+      <div class="card-body">
+        <div class="row"><div class="row-info"><div class="topic">Mixed operations: add or multiply to solve word problem</div><div class="grade">4G</div><div class="bar-wrap"><div style="width:44%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">44%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Expression from word problem</div><div class="grade">4G</div><div class="bar-wrap"><div style="width:74%;height:3px;background:#e67e22;border-radius:2px"></div></div></div><div class="pill orange">74%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">3D shapes: matching net to surface area</div><div class="grade">6G</div><div class="bar-wrap"><div style="width:54%;height:3px;background:#e67e22;border-radius:2px"></div></div></div><div class="pill orange">54%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Measure of center or variation</div><div class="grade">6G</div><div class="bar-wrap"><div style="width:50%;height:3px;background:#e67e22;border-radius:2px"></div></div></div><div class="pill orange">50%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Division: Complete steps for dividing 3-digit by 2-digit numbers</div><div class="grade">6G</div><div class="bar-wrap"><div style="width:0%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">0%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Division: Divide 3-digit by 2-digit number with remainders</div><div class="grade">6G</div><div class="bar-wrap"><div style="width:0%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">0%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Volume of 3D shapes without images</div><div class="grade">7G</div><div class="bar-wrap"><div style="width:50%;height:3px;background:#e67e22;border-radius:2px"></div></div></div><div class="pill orange">50%</div></div>
+      </div>
+    </div>
+
+    <div class="card" data-name="mario granados" data-team="comanches">
+      <div class="card-header star-header"><div class="lbl">Student</div><div class="cname">Mario Granados</div><div class="cbadge">Comanches</div></div>
+      <div class="star-body"><div class="star-icon">⭐</div><p>No topic needs reinforcement. Mario scored 90–100 in all topics worked over the past 7 days!</p></div>
+    </div>
+
+    <div class="card" data-name="rafael reyes" data-team="comanches">
+      <div class="card-header star-header"><div class="lbl">Student</div><div class="cname">Rafael Reyes</div><div class="cbadge">Comanches</div></div>
+      <div class="star-body"><div class="star-icon">🏆</div><p>Perfect score! Rafael got 100% in all topics worked over the past 7 days!</p></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== TOLTECS ===== -->
+<div class="team-section team-toltecs" id="section-toltecs">
+  <div class="team-header">
+    <div class="team-title">⚡ Toltecs</div>
+    <span class="team-count" id="count-toltecs"></span>
+  </div>
+  <div class="grid" id="grid-toltecs">
+
+    <div class="card" data-name="jonathan" data-team="toltecs">
+      <div class="card-header"><div class="lbl">Student</div><div class="cname">Jonathan</div><div class="cbadge">Toltecs</div></div>
+      <div class="card-body">
+        <div class="row"><div class="row-info"><div class="topic">Multiplication and division word problems</div><div class="grade">3G</div><div class="bar-wrap"><div style="width:0%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">0%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Solving multiplication, division word problems – MC/input field</div><div class="grade">3G</div><div class="bar-wrap"><div style="width:50%;height:3px;background:#e67e22;border-radius:2px"></div></div></div><div class="pill orange">50%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Missing measurement using perimeter of rectangles (metric)</div><div class="grade">3G</div><div class="bar-wrap"><div style="width:0%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">0%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Perimeter of rectangles – metric text box</div><div class="grade">3G</div><div class="bar-wrap"><div style="width:72%;height:3px;background:#e67e22;border-radius:2px"></div></div></div><div class="pill orange">72%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Missing triangle angle</div><div class="grade">8G</div><div class="bar-wrap"><div style="width:71%;height:3px;background:#e67e22;border-radius:2px"></div></div></div><div class="pill orange">71%</div></div>
+      </div>
+    </div>
+
+    <div class="card" data-name="liam rivero" data-team="toltecs">
+      <div class="card-header"><div class="lbl">Student</div><div class="cname">Liam Rivero</div><div class="cbadge">Toltecs</div></div>
+      <div class="card-body">
+        <div class="row"><div class="row-info"><div class="topic">Compare sides, vertices, interior angles and right angles of 2D shapes</div><div class="grade">2G</div><div class="bar-wrap"><div style="width:52%;height:3px;background:#e67e22;border-radius:2px"></div></div></div><div class="pill orange">52%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Subtract fractions with like denominators using number line</div><div class="grade">4G</div><div class="bar-wrap"><div style="width:76%;height:3px;background:#1a7a6e;border-radius:2px"></div></div></div><div class="pill green">76%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Write a decimal from a number line</div><div class="grade">5G</div><div class="bar-wrap"><div style="width:16%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">16%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Value of a place value</div><div class="grade">5G</div><div class="bar-wrap"><div style="width:66%;height:3px;background:#e67e22;border-radius:2px"></div></div></div><div class="pill orange">66%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Decimals in expanded form</div><div class="grade">5G</div><div class="bar-wrap"><div style="width:66%;height:3px;background:#e67e22;border-radius:2px"></div></div></div><div class="pill orange">66%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Writing decimals in words</div><div class="grade">5G</div><div class="bar-wrap"><div style="width:75%;height:3px;background:#1a7a6e;border-radius:2px"></div></div></div><div class="pill green">75%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Similar and congruent 2D shapes</div><div class="grade">5G</div><div class="bar-wrap"><div style="width:56%;height:3px;background:#e67e22;border-radius:2px"></div></div></div><div class="pill orange">56%</div></div>
+      </div>
+    </div>
+
+    <div class="card" data-name="mateo garcia" data-team="toltecs">
+      <div class="card-header"><div class="lbl">Student</div><div class="cname">Mateo Garcia</div><div class="cbadge">Toltecs</div></div>
+      <div class="card-body">
+        <div class="row"><div class="row-info"><div class="topic">Missing triangle angles – images</div><div class="grade">8G</div><div class="bar-wrap"><div style="width:0%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">0%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Missing triangle angles – numbers</div><div class="grade">8G</div><div class="bar-wrap"><div style="width:33%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">33%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Volume of spheres, cones and cylinders</div><div class="grade">8G</div><div class="bar-wrap"><div style="width:64%;height:3px;background:#e67e22;border-radius:2px"></div></div></div><div class="pill orange">64%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Solving a linear equation</div><div class="grade">8G</div><div class="bar-wrap"><div style="width:64%;height:3px;background:#e67e22;border-radius:2px"></div></div></div><div class="pill orange">64%</div></div>
+      </div>
+    </div>
+
+    <div class="card" data-name="liam torres" data-team="toltecs">
+      <div class="card-header"><div class="lbl">Student</div><div class="cname">Liam Torres</div><div class="cbadge">Toltecs</div></div>
+      <div class="card-body">
+        <div class="row"><div class="row-info"><div class="topic">Equivalent ratios</div><div class="grade">6G</div><div class="bar-wrap"><div style="width:40%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">40%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Write variable expression from a word problem</div><div class="grade">6G</div><div class="bar-wrap"><div style="width:66%;height:3px;background:#e67e22;border-radius:2px"></div></div></div><div class="pill orange">66%</div></div>
+      </div>
+    </div>
+
+    <div class="card" data-name="leon saviñon leon savignon" data-team="toltecs">
+      <div class="card-header"><div class="lbl">Student</div><div class="cname">Leon Saviñon</div><div class="cbadge">Toltecs</div></div>
+      <div class="card-body">
+        <div class="row"><div class="row-info"><div class="topic">Write fractions from number line and determine if equivalent</div><div class="grade">3G</div><div class="bar-wrap"><div style="width:0%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">0%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Determine if fractions on a number line are equivalent</div><div class="grade">3G</div><div class="bar-wrap"><div style="width:28%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">28%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Estimate mass and add</div><div class="grade">4G</div><div class="bar-wrap"><div style="width:37%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">37%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Identify multiplication facts in distributive property – drop down</div><div class="grade">4G</div><div class="bar-wrap"><div style="width:69%;height:3px;background:#e67e22;border-radius:2px"></div></div></div><div class="pill orange">69%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Identify numbers that are less than 1200</div><div class="grade">4G</div><div class="bar-wrap"><div style="width:75%;height:3px;background:#1a7a6e;border-radius:2px"></div></div></div><div class="pill green">75%</div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== MAYAS ===== -->
+<div class="team-section team-mayas" id="section-mayas">
+  <div class="team-header">
+    <div class="team-title">🌙 Mayas</div>
+    <span class="team-count" id="count-mayas"></span>
+  </div>
+  <div class="grid" id="grid-mayas">
+
+    <div class="card" data-name="daniela" data-team="mayas">
+      <div class="card-header"><div class="lbl">Student</div><div class="cname">Daniela</div><div class="cbadge">Mayas</div></div>
+      <div class="card-body">
+        <div class="row"><div class="row-info"><div class="topic">Addition to 20 on a number line</div><div class="grade">1G</div><div class="bar-wrap"><div style="width:0%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">0%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Read primary data</div><div class="grade">1G</div><div class="bar-wrap"><div style="width:0%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">0%</div></div>
+        <div class="row"><div class="row-info"><div class="topic">Writing numbers in words 1–10</div><div class="grade">1G</div><div class="bar-wrap"><div style="width:0%;height:3px;background:#c0392b;border-radius:2px"></div></div></div><div class="pill red">0%</div></div>
+      </div>
+    </div>
+
+
+  </div>
+</div>
+
+<div class="footer">
+  Prodigy Math &nbsp;·&nbsp; Period: March &nbsp;·&nbsp; Universal One Academy &nbsp;·&nbsp; All Teams
+</div>
+
+<script>
+  let activeTeam = 'all';
+
+  // Count cards per team and update badges
+  function updateCounts() {
+    ['olmecs','aztecs','comanches','toltecs','mayas'].forEach(team => {
+      const cards = document.querySelectorAll(`[data-team="${team}"]`);
+      const el = document.getElementById('count-' + team);
+      if (el) el.textContent = cards.length + ' students';
+    });
+  }
+
+  function filterTeam(team, btn) {
+    activeTeam = team;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    filterAll();
+  }
+
+  function filterAll() {
+    const query = document.getElementById('searchInput').value.toLowerCase().trim();
+    const teams = ['olmecs','aztecs','comanches','toltecs','mayas'];
+    let totalVisible = 0;
+
+    teams.forEach(team => {
+      const section = document.getElementById('section-' + team);
+      const cards = document.querySelectorAll(`[data-team="${team}"]`);
+      let teamVisible = 0;
+
+      cards.forEach(card => {
+        const name = card.getAttribute('data-name') || '';
+        const matchesSearch = query === '' || name.includes(query);
+        const matchesTeam = activeTeam === 'all' || activeTeam === team;
+        if (matchesSearch && matchesTeam) {
+          card.classList.remove('hidden');
+          teamVisible++;
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+
+      section.style.display = teamVisible > 0 ? 'block' : 'none';
+      totalVisible += teamVisible;
+    });
+
+    document.getElementById('noResults').style.display = totalVisible === 0 ? 'block' : 'none';
+  }
+
+  updateCounts();
+</script>
+</body>
+</html>
